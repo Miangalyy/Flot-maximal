@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html ng-app="flot-max">
+
+<head>
+    <meta charset="UTF-8">
+    <title>R.0 Flot MAX</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+    <script src="js/jquery.min.js" charset="utf-8"></script>
+    <script src="js/jquery-ui.js"></script>
+    <script src="js/bootstrap.min.js" charset="utf-8"></script>
+    <script src="js/d3.min.js" charset="utf-8"></script>
+    <script src="js/angular.min.js" charset="utf-8"></script>
+    <script src="app.js" charset="utf-8"></script>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+        }
+
+        #particles-js {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(20, 20, 20, 0.6) !important;
+            /* couleur de fond */
+            z-index: -1;
+            /* derrière tout */
+        }
+
+        .logo {
+            height: 50px;
+            /* taille du logo (ajuste si besoin) */
+            vertical-align: middle;
+            /* aligne le logo avec le texte */
+            margin-right: 10px;
+            /* espace entre logo et texte */
+            border-radius: 6px;
+            /* coins arrondis si souhaité */
+            box-shadow: 0 0 5px rgba(255, 255, 255, 0.2);
+            /* effet léger */
+        }
+
+
+        .container,
+        .panel,
+        .panel-body,
+        .panel-heading,
+        .panel-footer {
+            background-color: rgba(20, 20, 20, 0.3) !important;
+            color: white;
+            border-color: #66b3ff;
+            box-shadow: none;
+        }
+
+
+        .container,
+        .container * {
+            /*background-color: transparent !important;*/
+            box-shadow: none !important;
+        }
+
+
+        .autoHide {
+            opacity: 0;
+            margin-left: 1em;
+            transition: .6s all;
+        }
+
+        .capacite:hover {
+            stroke: #99FF35;
+            fill: #99FF35;
+        }
+
+        tr:hover>td>.autoHide {
+            margin-left: 0;
+            opacity: 1;
+        }
+
+        text {
+            font-size: 14pt;
+        }
+
+        .point:hover {
+            cursor: move;
+        }
+
+        .point circle {
+            transition: .4s all;
+        }
+
+        .point:hover circle {
+            fill: red;
+            stroke: white;
+        }
+
+        .point:hover text {
+            stroke: white;
+            fill: white;
+        }
+
+        mark {
+            padding: .7em;
+            border-radius: 40px;
+        }
+
+        .abs {
+            position: absolute;
+            left: 0;
+            top: 0;
+            display: none;
+        }
+
+        .link {
+            fill: none;
+            stroke-width: 1.2px;
+            opacity: 0.8;
+            transition: stroke 0.3s ease, stroke-width 0.3s ease;
+        }
+
+        .link.saturee {
+            stroke: #ff4d4d;
+            /* rouge vif */
+            stroke-width: 3.5px;
+            opacity: 1;
+        }
+
+        .point circle {
+            fill: #4682b4;
+            stroke: white;
+            stroke-width: 2px;
+            r: 22;
+            transition: fill 0.3s ease;
+        }
+
+        .point:hover circle {
+            fill: #ffa500;
+        }
+
+        .point text {
+            fill: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* Fond transparent et noir clair pour tous les modals */
+        .modal-content {
+            background-color: rgba(20, 20, 20, 0.6) !important;
+            color: white !important;
+            border: none;
+            box-shadow: none;
+            backdrop-filter: blur(6px);
+        }
+
+        /* Bordures et séparateurs masqués */
+        .modal-header,
+        .modal-footer {
+            border: none;
+        }
+
+        /* Couleur des titres et textes dans le modal */
+        .modal-title,
+        .modal-body,
+        .modal-footer {
+            color: white;
+        }
+
+        /* Entrées de formulaire dans le modal */
+        .modal-body input,
+        .modal-body textarea {
+            background-color: rgba(255, 255, 255, 0.3);
+            border: 1px solid #ccc;
+            color: white;
+            backdrop-filter: blur(6px);
+
+        }
+
+        /* Style bouton dans modal */
+        .modal-footer .btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+        }
+
+        .modal-footer .btn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+
+<body>
+    <br>
+    <div id="particles-js"></div>
+    <div class="container" ng-controller="pointsAdd">
+        <div class="grid">
+            <div class="row">
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <h2><img src="circuit.png" alt="" class="logo"> Flot Maximal </h2>
+                    </div>
+                    <div class="panel-body" style="padding-top: 0 !important; padding-bottom: 0 !important;">
+                        <div class="row">
+                            <div class="col-sm-12" id="graphe" style=" border-left : 1px solid rgba(0,0,0, 0.6);">
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel-footer">
+                        <div class="row">
+                            <div class="col-sm-8" style="border-right: 1px solid #222;">
+                                Mode d'emploi:
+                                <ul>
+                                    <li>Faite un clique droit sur l'ardoise pour créer un point ou pour calculer le
+                                        flot
+                                        maximal de la graphe</li>
+                                    <li>Faite un clique droit sur un point pour le
+                                        le supprimer ou pour créer des liens à partir de ce point </li>
+                                </ul>
+                            </div>
+                            <div class="col-sm-4">
+                                Groupe 98 :
+                                <ul>
+                                    <li>Ramiaramanana Tantely Miangaly</li>
+                                    <li>Nomenjanahary Antsa Kaloina</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <table class="table table-striped">
+                                <thead>
+                                    <th>Flot</th>
+                                    <th colspan="1000">Chemins</th>
+                                </thead>
+                                <tbody>
+                                    <tr ng-repeat="t in traitements">
+                                        <td align="center">{{ t.flot }}</td>
+                                        <td ng-repeat="c in t.chemin ">{{ donneesGraphe.nodes[c[0]].nom }} <span
+                                                style="color: orange;">→</span> {{ donneesGraphe.nodes[c[1]].nom }}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="modalcreationpoint" role="dialog">
+
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                                aria-hidden="true"></span></button>
+                        <h4 class="modal-title">Nouveau point</h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="grid">
+                            <div class="row">
+                                <div class="col-sm-offset-3 col-sm-6">
+                                    <div class="row">
+                                        <div class="col-sm-12">
+                                            <input type="text" ng-model="point.nom" class="form-control"
+                                                placeholder="Point" />
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6" align="center">
+                                            <label>
+                                                X : {{ point.x }} px
+                                            </label>
+                                        </div>
+                                        <div class="col-xs-6" align="center">
+                                            <label>
+                                                Y : {{ point.y }} px
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-success" ng-disabled="!point.nom"
+                            ng-click="creerPoint(point)">Créer</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="modal fade" id="modalCalculFlotMax" role="dialog">
+
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                                aria-hidden="true"></span></button>
+                        <h4 class="modal-title">Flot Maximal</h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="grid">
+                            <div class="row">
+                                <div class="col-sm-offset-2 col-sm-6">
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <label>Source :</label>
+                                            <select class="form-control" ng-model="source"
+                                                ng-options="noeud.nom for noeud in donneesGraphe.nodes"></select>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <label>Destination :</label>
+                                            <select class="form-control" ng-model="target"
+                                                ng-options="noeud.nom for noeud in donneesGraphe.nodes"></select>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-12">
+                                            <input type="button"
+                                                ng-disabled="(source == null || target == null) || (source == target)"
+                                                style="width: 100%;margin-top: 10px;" class="btn btn-default"
+                                                value="Calculer" ng-click="calculerFlotMax()">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2 text-center">
+                                    <h4>FlotMax</h4>
+                                    <h1>{{ flotMax }}</h1>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-success" ng-hide="!enModeCreation" ng-disabled="!point.nom"
+                            ng-click="creerPoint(point)">Créer</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="modal fade" id="modalLien" role="dialog">
+
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                                aria-hidden="true"></span></button>
+                        <h4 class="modal-title">Création de lien</h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="grid">
+                            <div class="row">
+                                <div class="col-sm-offset-3 col-sm-6">
+                                    <div class="row">
+                                        <div class="col-xs-4" align="center">
+                                            <h1>{{ lien.source }}</h1>
+                                        </div>
+                                        <div class="col-xs-4" align="center">
+                                            <h3> vers </h3>
+                                        </div>
+                                        <div class="col-xs-4" align="center">
+                                            <h1>{{ lien.target }}</h1>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-12" align="center">
+                                            <label>Capacité de transport:
+                                                <input style="width: 100%!important;" type="text"
+                                                    ng-model="lien.capacite" class="form-control"
+                                                    placeholder="Capacité" />
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-12" align="center">
+                                            <button class="btn btn-success" ng-click="creerLien(lien)">Créer</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-success" ng-hide="!enModeCreation" ng-disabled="!point.nom"
+                            ng-click="creerPoint(point)">Créer</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+
+        <ul class="nav nav-pills nav-stacked abs graphemenucontextuel">
+            <li><a href="javascript: void(0)" ng-click="showModalCreationPoint()">Nouveau point</a></li>
+            <li><a href="javascript: void(0)" ng-click="afficherCalculFlotMax()">Calculer flot max</a></li>
+        </ul>
+
+        <ul class="nav nav-pills nav-stacked abs pointmenucontextuel">
+            <li><a href="javascript: void(0)" ng-click="lienApartir()">Lien à partir de ce point</a></li>
+            <li><a href="javascript: void(0)" ng-click="lienVers()">Lien vers ce point</a></li>
+            <li><a href="javascript: void(0)" ng-click="supprPoint()">Supprimer le point</a></li>
+        </ul>
+
+
+    </div>
+
+    <script>
+        particlesJS("particles-js", {
+            "particles": {
+                "number": {
+                    "value": 70
+                },
+                "color": {
+                    "value": "#ffffff"
+                },
+                "shape": {
+                    "type": "circle"
+                },
+                "opacity": {
+                    "value": 0.4
+                },
+                "size": {
+                    "value": 3
+                },
+                "line_linked": {
+                    "enable": true,
+                    "distance": 150,
+                    "color": "#ffffff",
+                    "opacity": 0.4,
+                    "width": 1
+                },
+                "move": {
+                    "enable": true,
+                    "speed": 2
+                }
+            },
+            "interactivity": {
+                "events": {
+                    "onhover": {
+                        "enable": true,
+                        "mode": "grab"
+                    }
+                }
+            },
+            "retina_detect": true
+        });
+    </script>
+
+
+    <script src="graphe.js" charset="utf-8"></script>
+    <script src="scripts/flotmax.js"></script>
+</body>
+
+</html>
